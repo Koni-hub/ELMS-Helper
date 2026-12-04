@@ -12,8 +12,23 @@ SVG diagrams—and can stage drafts for review. It never submits assignments.
 - An STI ELMS account
 - A Gemini API key, or an OpenRouter API key
 
+Microsoft Edge is required: the helper signs in through it and uses it to
+render answer PDFs. It is included with normal Windows installs, but not with some
+editions such as Windows 10/11 IoT Enterprise LTSC. Install Edge first if
+`msedge.exe` is missing; that install may need administrator access.
+
 The first launch creates a local virtual environment and installs Python
-dependencies. No administrator access is required.
+dependencies. No administrator access is required for the helper itself.
+
+After setup, confirm everything is in place with the Doctor, which checks
+Python, Playwright, Edge, the answer template, and your API key:
+
+```powershell
+.\ELMS-Helper.bat doctor
+```
+
+Or choose **5) Doctor** from the menu. Every line should read `OK`; the exit
+code is `0` only when all checks pass.
 
 ## Clone and run
 
@@ -31,7 +46,8 @@ menu:
 3. **Scan assignments** — read-only scan of enrolled courses and assignment
    submission status.
 4. **Run helper** — process eligible assignments, save PDFs, and stage answers.
-5. **Doctor** — check the local setup.
+5. **Doctor** — check the local setup, including that Edge and Playwright work.
+   Run it first whenever something fails; it reports the real cause.
 
 You can also start from PowerShell:
 

@@ -56,6 +56,10 @@ class ELMSBrowser:
             )
         except Exception as exc:  # pragma: no cover - environment specific
             log(f"browser: launch failed: {exc!r}")
+            # Release the driver before reporting the failure. A driver left
+            # running makes every later attempt in this same process fail with
+            # "Sync API inside the asyncio loop" instead of the real error.
+            self._stop_playwright()
             text = str(exc)
             hint = ""
             if "ProcessSingleton" in text or "profile" in text.lower() and "lock" in text.lower():
@@ -370,6 +374,17 @@ class ELMSBrowser:
         log("login: timed out")
         raise BrowserError("Login was not completed in time. Run the helper again when ready.")
 
+    def _stop_playwright(self) -> None:
+        """Stop the driver once, tolerating an already-failed launch."""
+        if self._pw is None:
+            return
+        try:
+            self._pw.stop()
+        except Exception as exc:
+            log(f"browser: playwright stop failed: {exc!r}")
+        finally:
+            self._pw = None
+
     def __exit__(self, exc_type, exc, tb) -> None:
         try:
             if self.context is not None:
@@ -383,8 +398,4 @@ class ELMSBrowser:
                 except Exception as exc:
                     log(f"browser: close failed: {exc!r}")
         finally:
-            if self._pw is not None:
-                try:
-                    self._pw.stop()
-                except Exception as exc:
-                    log(f"browser: playwright stop failed: {exc!r}")
+            self._stop_playwright()
